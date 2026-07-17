@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!--
+  ================================================================
+  FASE 4 - VISUALIZACION INTERACTIVA: MATRICES FODA Y CAME
+  Empresa analizada: Rappi
+
+  Curso: Plan de Marketing Multimedia (213037)
+  Universidad Nacional Abierta y a Distancia - UNAD
+  Grupo: 213037_1
+
+  Integrantes:
+    - Darian Nathaly Araque Viera
+    - Jaider Hernán Rodríguez López
+    - Sujey Lorena Villegas Pantoja
+
+  Año: 2026
+
+  Descripcion: pagina web sencilla que muestra la matriz FODA,
+  la matriz CAME y las 4 estrategias priorizadas de Rappi.
+  Al hacer clic en un factor del FODA se muestran las acciones
+  de la CAME relacionadas, y al hacer clic en una accion de la
+  CAME se muestran los factores del FODA relacionados. 
+  ================================================================
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rappi — Matrices FODA y CAME | Grupo 213037_1</title>
+
+<style>
+  /* ==========================================================
+     ESTILOS GENERALES DE LA PAGINA
+     ========================================================== */
+  *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Arial, sans-serif;
+  }
+  body{
+    background:#fafafa;      /* fondo gris muy clarito */
+    color:#333;
+  }
+
+  /* ==========================================================
+     ENCABEZADO
+     ========================================================== */
+  header{
+    background:#ffffff;
+    border-bottom:4px solid #FF441F;   /* linea naranja de Rappi */
+    padding:20px 16px;
+    text-align:center;
+    position:relative;               /* para ubicar el logo */
+  }
+  .logo-rappi{
+    position:absolute;               /* lo ponemos en la esquina */
+    top:16px;
+    left:16px;
+    width:95px;                      /* tamaño pequeño */
+  }
+  header h1{
+    font-size:28px;
+    color:#222;
+  }
+  header p{
+    color:#666;
+    font-size:14px;
+    margin-top:6px;
+  }
+  .grupo{
+    display:inline-block;
+    margin-top:10px;
+    padding:4px 12px;
+    border:1px solid #FF441F;
+    border-radius:14px;
+    color:#FF441F;
+    font-size:12.5px;
+  }
+
+  /* ==========================================================
+     MENU DE PESTAÑAS (FODA / CAME / Estrategias)
+     ========================================================== */
+  nav{
+    text-align:center;
+    margin:18px 0;
+  }
+  nav button{
+    background:#ffffff;
+    border:1px solid #ccc;
+    padding:10px 18px;
+    margin:0 4px;
+    border-radius:8px;
+    font-size:14.5px;
+    cursor:pointer;
+  }
+  nav button.active{                 /* pestaña seleccionada */
+    background:#FF441F;
+    border-color:#FF441F;
+    color:#fff;
+    font-weight:bold;
+  }
+
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 14px 30px;
+  }
+
+  /* Las vistas ocultas se muestran solo cuando estan activas */
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  .hint{
+    text-align:center;
+    color:#888;
+    font-size:13.5px;
+    margin-bottom:14px;
+  }
+
+  /* ==========================================================
+     MATRIZ FODA
+     ========================================================== */
+  .grid4{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:14px;
+  }
+  .quad{
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:14px;
+  }
+  .quad h2{ font-size:18px; margin-bottom:2px; }
+  .quad small{
+    display:block;
+    color:#777;
+    font-size:11.5px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  /* Colores de cada cuadrante (verde, azul, amarillo, rojo) */
+  .f{ background:#EEF6EF; } .f h2{ color:#2E7D4F; }
+  .o{ background:#EEF4FB; } .o h2{ color:#2B6CB0; }
+  .d{ background:#FBF4E6; } .d h2{ color:#B57A1A; }
+  .a{ background:#FBEDEE; } .a h2{ color:#B23A48; }
+
+  /* Cada factor del FODA es una cajita blanca clicable */
+  .item{
+    background:#ffffff;
+    border:1px solid #e3e3e3;
+    border-radius:8px;
+    padding:9px 11px;
+    margin-top:8px;
+    font-size:13px;
+    line-height:1.45;
+    cursor:pointer;
+  }
+  .item:hover{ border-color:#999; }   /* efecto sencillo al pasar el mouse */
+
+  /* Cuando un factor o accion esta relacionado se resalta asi */
+  .linked{
+    border:2px solid #FF441F !important;
+    background:#FFF4EF !important;
+    font-weight:bold;
+  }
+
+  /* ==========================================================
+     MATRIZ CAME
+     ========================================================== */
+  .card{
+    background:#ffffff;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:14px;
+  }
+  .card h2{ font-size:17px; }
+  .card .sub{
+    color:#888;
+    font-size:12px;
+    margin-bottom:4px;
+  }
+  /* Linea de color al lado izquierdo de cada tarjeta CAME */
+  .card.c{ border-left:6px solid #B57A1A; }
+  .card.af{ border-left:6px solid #B23A48; }
+  .card.m{ border-left:6px solid #2E7D4F; }
+  .card.e{ border-left:6px solid #2B6CB0; }
+
+  /* Cada accion de la CAME tambien es clicable */
+  .act{
+    border:1px solid #e3e3e3;
+    border-radius:8px;
+    padding:9px 11px;
+    margin-top:8px;
+    font-size:13px;
+    line-height:1.45;
+    cursor:pointer;
+    background:#fdfdfd;
+  }
+  .act:hover{ border-color:#999; }
+
+  /* Etiquetas pequeñas con el codigo (C1, A2, M1, E1...) */
+  .tag{
+    display:inline-block;
+    color:#fff;
+    font-size:11px;
+    font-weight:bold;
+    padding:2px 8px;
+    border-radius:10px;
+    margin-bottom:4px;
+  }
+  .tag.c{ background:#B57A1A; }
+  .tag.af{ background:#B23A48; }
+  .tag.m{ background:#2E7D4F; }
+  .tag.e{ background:#2B6CB0; }
+
+  /* ==========================================================
+     ESTRATEGIAS: tarjetas con el objetivo SMART
+     ========================================================== */
+  .strat .card{ border-top:5px solid #FF441F; }
+  .strat h3{ font-size:16px; margin:6px 0; }
+  .strat p{ font-size:13px; line-height:1.5; color:#444; }
+  .smart{
+    margin-top:10px;
+    background:#f4f4f4;
+    border-left:4px solid #FF441F;
+    padding:9px 11px;
+    font-size:12.5px;
+    border-radius:6px;
+  }
+  .smart b{ color:#FF441F; }
+
+  /* ==========================================================
+     FOOTER
+     ========================================================== */
+  footer{
+    background:#ffffff;
+    border-top:1px solid #ddd;
+    text-align:center;
+    padding:22px 14px;
+    margin-top:30px;
+  }
+  .logo-unad{
+    height:75px;                 /* logo pequeño de la universidad */
+    margin-bottom:10px;
+  }
+  footer p{
+    color:#777;
+    font-size:12.5px;
+    line-height:1.6;
+  }
+  footer .nombres{
+    color:#444;
+    font-weight:bold;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ============ ENCABEZADO CON EL LOGO DE RAPPI ============ -->
+<header>
+  <!-- Logo de Rappi en la esquina superior izquierda -->
+  <img class="logo-rappi" src="https://upload.wikimedia.org/wikipedia/commons/6/63/Rappi_logo.png" alt="Logo de Rappi">
+
+  <h1>Diagnóstico Estratégico de Rappi</h1>
+  <p>Matrices FODA y CAME · Plan de Marketing Multimedia (213037) · Fase 4 — Componente práctico</p>
+  <span class="grupo">Grupo 213037_1 · UNAD 2026</span>
+</header>
+
+<!-- ============ MENU DE PESTAÑAS ============ -->
+<nav>
+  <button data-v="foda" class="active">Matriz FODA</button>
+  <button data-v="came">Matriz CAME</button>
+  <button data-v="strat">Estrategias priorizadas</button>
+</nav>
+
+<main>
+
+  <!-- ==================================================
+       VISTA 1: MATRIZ FODA
+       Cada factor tiene data-links con los codigos de las
+       acciones de la CAME con las que se relaciona
+       ================================================== -->
+  <section id="foda" class="view active">
+    <p class="hint">Haz clic en cualquier factor para ver con qué acción de la matriz CAME se conecta.</p>
+
+    <div class="grid4">
+
+      <!-- Cuadrante de FORTALEZAS (internas positivas) -->
+      <div class="quad f">
+        <h2>Fortalezas</h2>
+        <small>Factores internos positivos</small>
+        <div class="item" data-links="M1,M2">Súper aplicación: comida, mercado, farmacia, pagos, viajes y banco en un solo lugar.</div>
+        <div class="item" data-links="M1">Entrega ultrarrápida con Rappi Turbo (menos de 10 minutos).</div>
+        <div class="item" data-links="M1">Presencia en 9 países de América Latina, fuerte en Colombia y México.</div>
+        <div class="item" data-links="M1">Conocimiento profundo del mercado latinoamericano: creada pensando en la región.</div>
+        <div class="item" data-links="M2">Innovación tecnológica constante: tiendas propias, RappiPay e inteligencia artificial.</div>
+        <div class="item" data-links="C1">Programa de fidelización Rappi Pro con beneficios y créditos.</div>
+        <div class="item" data-links="M2">Alianza estratégica con Amazon (2025) para envíos rápidos de compras en línea.</div>
+        <div class="item" data-links="M1">Más de 150 millones de descargas de la aplicación.</div>
+      </div>
+
+      <!-- Cuadrante de OPORTUNIDADES (externas positivas) -->
+      <div class="quad o">
+        <h2>Oportunidades</h2>
+        <small>Factores externos positivos</small>
+        <div class="item" data-links="E1">Crecimiento constante del comercio electrónico en Colombia (CCCE).</div>
+        <div class="item" data-links="E1">Nuevos hábitos de consumo: cada vez más personas compran y piden por internet.</div>
+        <div class="item" data-links="E2">Adopción de inteligencia artificial, análisis de datos y automatización (CEPAL).</div>
+        <div class="item" data-links="E1">Expansión hacia ciudades intermedias como Montería, donde crece la adopción digital.</div>
+        <div class="item" data-links="E1">Políticas de Gobierno Digital que favorecen las plataformas (MinTIC).</div>
+        <div class="item" data-links="A2">Los contenidos multimedia abren nuevas vías de visibilidad y conexión con el público.</div>
+      </div>
+
+      <!-- Cuadrante de DEBILIDADES (internas negativas) -->
+      <div class="quad d">
+        <h2>Debilidades</h2>
+        <small>Factores internos negativos</small>
+        <div class="item" data-links="C2">Pérdidas económicas (879.660 millones de pesos en 2021) y dependencia de inversores.</div>
+        <div class="item" data-links="C1">Baja lealtad de los clientes: cambian de aplicación según la promoción del día.</div>
+        <div class="item" data-links="C2">Altos costos operativos y fuerte gasto en promociones y descuentos.</div>
+        <div class="item" data-links="C2">Dificultad para competir con iFood en Brasil.</div>
+        <div class="item" data-links="A2">El canal web casi no se usa: todo depende de la aplicación móvil.</div>
+      </div>
+
+      <!-- Cuadrante de AMENAZAS (externas negativas) -->
+      <div class="quad a">
+        <h2>Amenazas</h2>
+        <small>Factores externos negativos</small>
+        <div class="item" data-links="A1">Posible regulación laboral de las plataformas, que aumentaría los costos de operación.</div>
+        <div class="item" data-links="C2">Inflación que reduce el poder adquisitivo y la demanda de domicilios.</div>
+        <div class="item" data-links="A2">Competencia fuerte: Mercado Libre, iFood y Uber Eats, con gran respaldo financiero.</div>
+        <div class="item" data-links="A1">Obligaciones legales: protección de datos (Ley 1581 de 2012) y Estatuto del Consumidor.</div>
+        <div class="item" data-links="A3">Presión ambiental: Ley 2232 de 2022 sobre plásticos de un solo uso.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================================================
+       VISTA 2: MATRIZ CAME
+       Cada accion tiene un id (C1, A1, M1, E1...) y un
+       data-links con la letra del cuadrante FODA que toca
+       ================================================== -->
+  <section id="came" class="view">
+    <p class="hint">Haz clic en una acción para ver los factores del FODA que corrige, afronta, mantiene o explota.</p>
+
+    <div class="grid4">
+
+      <!-- CORREGIR: acciones sobre las debilidades -->
+      <div class="card c">
+        <h2>Corregir</h2>
+        <p class="sub">Sobre las debilidades</p>
+        <div class="act" data-links="d" id="C1"><span class="tag c">C1</span><br>Fortalecer la fidelización con contenido personalizado y beneficios reales en Rappi Pro, para que el usuario no se vaya solo por el descuento del día.</div>
+        <div class="act" data-links="d" id="C2"><span class="tag c">C2</span><br>Optimizar el gasto promocional con segmentación por datos: promociones dirigidas según el comportamiento de cada usuario, no masivas.</div>
+      </div>
+
+      <!-- AFRONTAR: acciones frente a las amenazas -->
+      <div class="card af">
+        <h2>Afrontar</h2>
+        <p class="sub">Frente a las amenazas</p>
+        <div class="act" data-links="a" id="A1"><span class="tag af">A1</span><br>Anticiparse a la regulación laboral con un modelo de bienestar para repartidores y comunicación transparente con usuarios y autoridades.</div>
+        <div class="act" data-links="a" id="A2"><span class="tag af">A2</span><br>Diferenciarse de la competencia con contenido de valor (recetas, tips, videos) y posicionamiento orgánico en YouTube y redes sociales.</div>
+        <div class="act" data-links="a" id="A3"><span class="tag af">A3</span><br>Responder a la Ley 2232 con empaques sostenibles en los comercios aliados y una campaña digital que comunique el compromiso ambiental.</div>
+      </div>
+
+      <!-- MANTENER: acciones para conservar las fortalezas -->
+      <div class="card m">
+        <h2>Mantener</h2>
+        <p class="sub">Las fortalezas</p>
+        <div class="act" data-links="f" id="M1"><span class="tag m">M1</span><br>Seguir invirtiendo en la rapidez de Rappi Turbo y en el ecosistema de súper aplicación, la base de su ventaja competitiva.</div>
+        <div class="act" data-links="f" id="M2"><span class="tag m">M2</span><br>Mantener la innovación tecnológica (inteligencia artificial, RappiPay) y la alianza con Amazon para el envío de compras en línea.</div>
+      </div>
+
+      <!-- EXPLOTAR: acciones para aprovechar las oportunidades -->
+      <div class="card e">
+        <h2>Explotar</h2>
+        <p class="sub">Las oportunidades</p>
+        <div class="act" data-links="o" id="E1"><span class="tag e">E1</span><br>Expandirse en ciudades intermedias con campañas de marketing digital locales, aprovechando el crecimiento del comercio electrónico.</div>
+        <div class="act" data-links="o" id="E2"><span class="tag e">E2</span><br>Personalizar la experiencia con inteligencia artificial: recomendaciones y notificaciones según los gustos y horarios de cada usuario.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================================================
+       VISTA 3: ESTRATEGIAS PRIORIZADAS (4) CON OBJETIVO SMART
+       ================================================== -->
+  <section id="strat" class="view">
+    <p class="hint">Las 4 estrategias de mayor relevancia para el plan de marketing multimedia, con su objetivo SMART.</p>
+
+    <div class="grid4 strat">
+
+      <div class="card">
+        <span class="tag e">EXPLOTAR · E1</span>
+        <h3>1. «Rappi en tu ciudad»</h3>
+        <p>Campaña de marketing digital local para ciudades intermedias (como Montería), con anuncios geo-segmentados en redes sociales, alianzas con comercios locales y contenido que muestre a Rappi como parte de la vida diaria de la ciudad.</p>
+        <div class="smart"><b>Objetivo SMART:</b> aumentar 15 % los usuarios activos mensuales en 5 ciudades intermedias de Colombia en 6 meses, mediante campañas geo-segmentadas en Instagram y TikTok.</div>
+      </div>
+
+      <div class="card">
+        <span class="tag c">CORREGIR · C1</span>
+        <h3>2. «Fidelización con contenido»</h3>
+        <p>Contenido personalizado dentro de la app y en redes (recomendaciones, beneficios Rappi Pro, retos y recompensas) para que el usuario se quede por el valor que recibe y no solo por el descuento del día.</p>
+        <div class="smart"><b>Objetivo SMART:</b> aumentar 20 % la retención de usuarios suscritos a Rappi Pro en 6 meses, con contenido personalizado y notificaciones segmentadas por comportamiento de compra.</div>
+      </div>
+
+      <div class="card">
+        <span class="tag af">AFRONTAR · A2</span>
+        <h3>3. «Contenido que conecta»</h3>
+        <p>Estrategia de contenidos en YouTube y redes sociales (recetas rápidas, trucos de ahorro, historias de repartidores) optimizada con SEO, para diferenciarse de la competencia y ganar visibilidad orgánica.</p>
+        <div class="smart"><b>Objetivo SMART:</b> alcanzar 1 millón de visualizaciones orgánicas en YouTube en 4 meses, publicando 2 videos semanales optimizados con SEO en título, descripción y palabras clave.</div>
+      </div>
+
+      <div class="card">
+        <span class="tag af">AFRONTAR · A3</span>
+        <h3>4. «Rappi Verde»</h3>
+        <p>Campaña digital de sostenibilidad: impulsar empaques biodegradables en los comercios aliados y comunicarlo con videos y publicaciones que muestren el impacto positivo, convirtiendo la exigencia legal en un diferenciador de marca.</p>
+        <div class="smart"><b>Objetivo SMART:</b> lograr que el 30 % de los restaurantes aliados en Bogotá, Medellín y Cali usen empaques sostenibles en 12 meses, comunicado con una campaña digital de 3 fases.</div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <!-- Logo oficial de la universidad -->
+  <img class="logo-unad" src="https://upload.wikimedia.org/wikipedia/commons/e/e1/Logo_unad_color.png" alt="Logo de la UNAD">
+  <p>Universidad Nacional Abierta y a Distancia (UNAD)</p>
+  <p>Escuela de Ciencias Básicas, Tecnología e Ingeniería — Ingeniería Multimedia</p>
+  <p>Plan de Marketing Multimedia (213037) · Grupo 213037_1</p>
+  <p class="nombres">Darian Nathaly Araque Viera · Jaider Hernán Rodríguez López · Sujey Lorena Villegas Pantoja</p>
+  <p>2026</p>
+</footer>
+
+<script>
+/* ================================================================
+   JAVASCRIPT - INTERACTIVIDAD DE LA PAGINA
+   Escrito por el Grupo 213037_1
+
+   Que hace este script:
+   1. Cambiar entre las 3 pestañas (FODA, CAME y Estrategias)
+   2. Al hacer clic en un factor del FODA, se abre la CAME y
+      se resaltan las acciones relacionadas
+   3. Al hacer clic en una accion de la CAME, se abre el FODA
+      y se resaltan los factores relacionados
+   ================================================================ */
+
+// Guardamos en variables los botones del menu y las 3 vistas
+var tabs  = document.querySelectorAll('nav button');
+var views = document.querySelectorAll('.view');
+
+/* ---- Funcion para cambiar de vista (pestaña) ----
+   Recibe el id de la vista que queremos mostrar */
+function mostrarVista(id){
+  // Quitamos la clase "active" a todos los botones y vistas
+  for (var i = 0; i < tabs.length; i++){
+    tabs[i].classList.remove('active');
+    views[i].classList.remove('active');
+  }
+  // Activamos solo el boton y la vista que corresponden al id
+  for (var j = 0; j < tabs.length; j++){
+    if (tabs[j].getAttribute('data-v') === id){
+      tabs[j].classList.add('active');
+    }
+  }
+  document.getElementById(id).classList.add('active');
+}
+
+/* ---- Funcion para quitar todos los resaltados naranjas ---- */
+function limpiarResaltados(){
+  var marcados = document.querySelectorAll('.linked');
+  for (var i = 0; i < marcados.length; i++){
+    marcados[i].classList.remove('linked');
+  }
+}
+
+/* ---- 1. Cuando el usuario hace clic en una pestaña del menu ---- */
+for (var i = 0; i < tabs.length; i++){
+  tabs[i].addEventListener('click', function(){
+    mostrarVista(this.getAttribute('data-v'));
+    limpiarResaltados();
+  });
+}
+
+/* ---- 2. Clic en un factor del FODA ----
+   Cada factor tiene en data-links los codigos de las acciones
+   de la CAME relacionadas (por ejemplo: data-links="M1,M2") */
+var factores = document.querySelectorAll('#foda .item');
+for (var i = 0; i < factores.length; i++){
+  factores[i].addEventListener('click', function(){
+    // Leemos los codigos y los separamos por comas
+    var codigos = this.getAttribute('data-links').split(',');
+    // Cambiamos a la vista CAME y limpiamos resaltados viejos
+    mostrarVista('came');
+    limpiarResaltados();
+    // Resaltamos cada accion relacionada buscando su id
+    for (var k = 0; k < codigos.length; k++){
+      var accion = document.getElementById(codigos[k].trim());
+      if (accion){
+        accion.classList.add('linked');
+      }
+    }
+  });
+}
+
+/* ---- 3. Clic en una accion de la CAME ----
+   Se resaltan los factores del FODA que tienen ese codigo
+   en su atributo data-links */
+var acciones = document.querySelectorAll('#came .act');
+for (var i = 0; i < acciones.length; i++){
+  acciones[i].addEventListener('click', function(){
+    var miCodigo = this.id;   // ejemplo: "C1"
+    mostrarVista('foda');
+    limpiarResaltados();
+    // Revisamos factor por factor si esta relacionado con este codigo
+    for (var k = 0; k < factores.length; k++){
+      var lista = factores[k].getAttribute('data-links').split(',');
+      for (var m = 0; m < lista.length; m++){
+        if (lista[m].trim() === miCodigo){
+          factores[k].classList.add('linked');
+        }
+      }
+    }
+  });
+}
+
+var hash = window.location.hash.replace('#', '');
+if (hash === 'foda' || hash === 'came' || hash === 'strat'){
+  mostrarVista(hash);
+}
+</script>
+
+</body>
+</html>
